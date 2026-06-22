@@ -36,9 +36,13 @@ export default function UrlShortener() {
       }
 
       const response = await api.post('/url/shorten', payload);
-      setResult(response.data);
-      setUrl('');
-      setCustomAlias('');
+      if (response.data && typeof response.data === 'object' && response.data.shortUrl) {
+        setResult(response.data);
+        setUrl('');
+        setCustomAlias('');
+      } else {
+        throw new Error('Invalid response from server. Please check if the backend API is configured correctly.');
+      }
     } catch (err) {
       setError(err.response?.data?.error || err.message || 'Failed to shorten URL');
     } finally {
@@ -137,7 +141,7 @@ export default function UrlShortener() {
           </form>
 
           <AnimatePresence>
-            {result && (
+            {result && result.shortUrl && (
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
